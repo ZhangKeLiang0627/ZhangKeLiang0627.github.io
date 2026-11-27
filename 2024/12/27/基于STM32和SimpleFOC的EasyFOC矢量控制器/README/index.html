@@ -25,7 +25,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zhangkeliang0627.github.io/images/%E5%9F%BA%E4%BA%8ESTM32%E5%92%8CSimpleFOC%E7%9A%84EasyFOC%E7%9F%A2%E9%87%8F%E6%8E%A7%E5%88%B6%E5%99%A8/image-0.jpg">
 <meta property="article:published_time" content="2024-12-27T06:54:00.000Z">
-<meta property="article:modified_time" content="2026-04-02T16:33:12.147Z">
+<meta property="article:modified_time" content="2026-11-27T13:49:15.167Z">
 <meta property="article:author" content="Zhang-keliang">
 <meta property="article:tag" content="Project">
 <meta property="article:tag" content="STM32">
@@ -230,7 +230,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          387 words
+          410 words
         
       </span>
     
@@ -298,6 +298,12 @@
           </div>
 
 <p>Github关联仓库：<a target="_blank" rel="noopener" href="https://github.com/ZhangKeLiang0627/EasyFOC">https://github.com/ZhangKeLiang0627/EasyFOC</a><br>立创硬件开源：<a target="_blank" rel="noopener" href="https://oshwhub.com/hugego/easyfoc">https://oshwhub.com/hugego/easyfoc</a></p>
+<p>相关算法：</p>
+<figure>
+<img src="/images/基于STM32和SimpleFOC的EasyFOC矢量控制器/image-6.png" srcset="/img/loading.gif" lazyload alt="" width = "" height = "" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
 <blockquote>
 <p>本项目<code>EasyFOC</code>旨意用于学习FOC时对SimpleFOC算法的验证，感谢@loop222提供的系列移植教程：<a target="_blank" rel="noopener" href="https://blog.csdn.net/loop222/article/details/119220638">戳这里:)</a></p>
 </blockquote>
@@ -338,7 +344,7 @@
 
 <p><img src="/images/%E5%9F%BA%E4%BA%8ESTM32%E5%92%8CSimpleFOC%E7%9A%84EasyFOC%E7%9F%A2%E9%87%8F%E6%8E%A7%E5%88%B6%E5%99%A8/image-3.jpg" srcset="/img/loading.gif" lazyload alt="3D-Shell"></p>
 <h3 id="Firmware"><a href="#Firmware" class="headerlink" title="Firmware"></a>Firmware</h3><h4 id="软件功能"><a href="#软件功能" class="headerlink" title="软件功能"></a>软件功能</h4><ul>
-<li>目前已经实现<strong>小功率无刷电机的位置、角度开闭环控制，适配了电流环的代码，可以正常运行。</strong> </li>
+<li>目前已经实现<strong>小功率无刷电机的位置、角度闭环控制，适配电压环、电流环。</strong> </li>
 <li>支持使用串口进行有线调试或者使用<strong>蓝牙</strong>进行无线调试。</li>
 <li>支持3S航模锂电池接入（12.6V &#x2F; XT60接口）.</li>
 <li>板载Oled、两颗实体按钮以及蜂鸣器方便于人机交互。</li>
@@ -358,6 +364,7 @@
 <h4 id="待改进"><a href="#待改进" class="headerlink" title="待改进"></a>待改进</h4><ul>
 <li>该款MCU并不支持CAN通信（sad:(</li>
 <li><code>STM32F401</code>计算速度有限，驱动电机的同时驱动Oled稍显吃力，更换为<code>STM32F405</code>可能会更好，而且解决了没有CAN的问题。</li>
+<li>未来可能会设计更高性能的伺服电机驱动板，参考ODrive。</li>
 <li>…</li>
 </ul>
 <h2 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h2><p>相关文章参考：</p>
@@ -365,6 +372,7 @@
 <li>@稚晖君：<a target="_blank" rel="noopener" href="https://zhihui.lingjun.life/2020/07/02/foc/">https://zhihui.lingjun.life/2020/07/02/foc/</a></li>
 <li>@loop222：<a target="_blank" rel="noopener" href="https://blog.csdn.net/loop222/article/details/119220638">https://blog.csdn.net/loop222/article/details/119220638</a></li>
 <li>@SimpleFOC：<a target="_blank" rel="noopener" href="http://simplefoc.cn/#/">http://simplefoc.cn/#/</a></li>
+<li>@DengFOC：<a target="_blank" rel="noopener" href="http://dengfoc.com/#/">http://dengfoc.com/#/</a></li>
 </ul>
 
                 
