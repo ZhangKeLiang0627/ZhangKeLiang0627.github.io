@@ -122,8 +122,6 @@ window.meting_api = "https://api.injahow.cn/meting/?server=:server&type=:type&id
 
 ### 写在后面
 
-
-
 {% gi 8 4-4 %}
 <figure>
 <img src="/images/杂记/2026年/10月/image-2.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
