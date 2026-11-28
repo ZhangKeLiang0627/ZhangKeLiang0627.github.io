@@ -180,6 +180,9 @@ window.meting_api = "https://api.injahow.cn/meting/?server=:server&type=:type&id
 </figure>
 {% endgi %}
 
+总是也是没有目的地的在路上走着，带上耳机听着歌，什么也不用忧虑的走，竟然会让我想起在兴东的时光，想到每晚下班都会去吃的“饭当家”，想到那里的青椒擂皮蛋，哈，说起来都有些饿了，这些事情我们以后再聊吧，回见！
+
+
 
 _**期待再相逢...**_
 
