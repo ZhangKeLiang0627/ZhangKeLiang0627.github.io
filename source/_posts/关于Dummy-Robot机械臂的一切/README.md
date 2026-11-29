@@ -89,11 +89,86 @@ That‘s enough！我大致是从国庆节那段时间开始做起的，本来�
 <figcaption>Dummy-V2的DH参数</figcaption>
 </figure>
 
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image-8.jpg" alt="" width = "" height = "" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+标准顺序是 θ,d,a,α：关节转角、连杆偏置、连杆长度、连杆扭角。
+
+> DH四参数里只有θ是变量，其他都是结构确定的常量。
+
 ### 运动学
+
+#### 旋转矩阵
+##### 二维旋转矩阵
+
+二维平面里，把一个点绕原点逆时针转 $\theta$，等价于把它的坐标左乘上一个矩阵，这就是标准的二维旋转矩阵（同时满足正交矩阵特性）：
+
+$$R(\theta)=\begin{bmatrix} \cos\theta & -\sin\theta \\\\ \sin\theta & \cos\theta \end{bmatrix}$$
+
+绕x轴，$x$ 不动，在 $(y,z)$ 里转（记作 $R_{x}(\theta)$）：
+
+$$\begin{bmatrix} y^{\prime} \\\\ z^{\prime} \end{bmatrix}=\begin{bmatrix} \cos\theta & -\sin\theta \\\\ \sin\theta & \cos\theta \end{bmatrix}\begin{bmatrix} y \\\\ z \end{bmatrix}=\begin{bmatrix} y\cos\theta-z\sin\theta \\\\ y\sin\theta+z\cos\theta \end{bmatrix}\qquad x^{\prime}=x$$
+
+绕z轴，$z$ 不动，在 $(x,y)$ 里转（记作 $R_{z}(\theta)$）：
+
+$$\begin{bmatrix} x^{\prime} \\\\ y^{\prime} \end{bmatrix}=\begin{bmatrix} \cos\theta & -\sin\theta \\\\ \sin\theta & \cos\theta \end{bmatrix}\begin{bmatrix} x \\\\ y \end{bmatrix}=\begin{bmatrix} x\cos\theta-y\sin\theta \\\\ x\sin\theta+y\cos\theta \end{bmatrix}\qquad z^{\prime}=z$$
+
+绕y轴，$y$ 不动，在 $(x,z)$ 里转（记作 $R_{y}(\theta)$）：
+
+$$\begin{bmatrix} x^{\prime} \\\\ z^{\prime} \end{bmatrix}=\begin{bmatrix} \cos\theta & \sin\theta \\\\ -\sin\theta & \cos\theta \end{bmatrix}\begin{bmatrix} x \\\\ z \end{bmatrix}=\begin{bmatrix} x\cos\theta+z\sin\theta \\\\ -x\sin\theta+z\cos\theta \end{bmatrix}\qquad y^{\prime}=y$$
+
+{% note note %}
+**在绕y轴的时候，需要稍微注意：**三维里我们习惯按 $(x,y,z)$ 的列式顺序写，可右手系三维坐标里，绕y轴逆时针旋转却是从x到z，这时候 $(z,x)$ 这两个行向量得对调一次位置 -> 行列式对调相当于集体乘上负号，`cos`为偶函数不变，`sin` 为奇函数于是符号就反过来了，这就是三维矩阵图里绕 $y$ 的那张看起来"歪"的原因，不是算错，是坐标排列顺序跟另外两个相反。看下图可以看出差异：
+
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image-7.jpg" alt="" width = "" height = "" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+{% endnote %}
+
+##### 三维旋转矩阵
+
+> 三维里绕单轴转，本质就是把这 2×2 塞进 3×3 的对应位置：被绕的轴在对角线上放 1、同列同行其余补 0，剩下四个格子填上面那张 2×2。
+
+绕 $x$ 转（记作 $R_{x}(\alpha)$）：
+
+$$\begin{bmatrix} x^{\prime} \\\\ y^{\prime} \\\\ z^{\prime} \end{bmatrix}=\begin{bmatrix} 1 & 0 & 0 \\\\ 0 & \cos\alpha & -\sin\alpha \\\\ 0 & \sin\alpha & \cos\alpha \end{bmatrix}\begin{bmatrix} x \\\\ y \\\\ z \end{bmatrix}=\begin{bmatrix} x \\\\ y\cos\alpha-z\sin\alpha \\\\ y\sin\alpha+z\cos\alpha \end{bmatrix}$$
+
+绕 $y$ 转（记作 $R_{y}(\beta)$）：
+
+$$\begin{bmatrix} x^{\prime} \\\\ y^{\prime} \\\\ z^{\prime} \end{bmatrix}=\begin{bmatrix} \cos\beta & 0 & \sin\beta \\\\ 0 & 1 & 0 \\\\ -\sin\beta & 0 & \cos\beta \end{bmatrix}\begin{bmatrix} x \\\\ y \\\\ z \end{bmatrix}=\begin{bmatrix} x\cos\beta+z\sin\beta \\\\ y \\\\ -x\sin\beta+z\cos\beta \end{bmatrix}$$
+
+绕 $z$ 转（记作 $R_{z}(\gamma)$）：
+
+$$\begin{bmatrix} x^{\prime} \\\\ y^{\prime} \\\\ z^{\prime} \end{bmatrix}=\begin{bmatrix} \cos\gamma & -\sin\gamma & 0 \\\\ \sin\gamma & \cos\gamma & 0 \\\\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} x \\\\ y \\\\ z \end{bmatrix}=\begin{bmatrix} x\cos\gamma-y\sin\gamma \\\\ x\sin\gamma+y\cos\gamma \\\\ z \end{bmatrix}$$
+
+一个姿态，可以拆成"先绕 Z 转 $\gamma$、再绕 Y 转 $\beta$、最后绕 X 转 $\alpha$"这三次旋转 —— 注意这三次都是绕**物体自己身上**的轴转（动轴 / 内旋），航空里的 yaw-pitch-roll 就是这么定义的。三次连乘，就得到完整的三维旋转矩阵：
+
+$$R=R_{z}(\gamma)R_{y}(\beta)R_{x}(\alpha)=\begin{bmatrix} \cos\gamma\cos\beta & \cos\gamma\sin\beta\sin\alpha-\sin\gamma\cos\alpha & \cos\gamma\sin\beta\cos\alpha+\sin\gamma\sin\alpha \\\\ \sin\gamma\cos\beta & \sin\gamma\sin\beta\sin\alpha+\cos\gamma\cos\alpha & \sin\gamma\sin\beta\cos\alpha-\cos\gamma\sin\alpha \\\\ -\sin\beta & \cos\beta\sin\alpha & \cos\beta\cos\alpha \end{bmatrix}$$
 
 #### 正解SovleFK
 
+$A_{i}$叫**连杆变换矩阵**，由 4 个 DH 参数按固定顺序搭出来：
 
+$$A_{i}=R_{z}(\theta_{i})T_{z}(d_{i})T_{x}(a_{i})R_{x}(\alpha_{i})$$
+
+$$R_{i}=R_{z}(\theta_{i})R_{x}(\alpha_{i})=\begin{bmatrix} c\theta & -s\theta c\alpha & s\theta s\alpha \\\\ s\theta & c\theta c\alpha & -c\theta s\alpha \\\\ 0 & s\alpha & c\alpha \end{bmatrix}$$
+
+把平移也算进来，整节齐次变换矩阵就是：
+
+$$A_{i}=\begin{bmatrix} c\theta & -s\theta c\alpha & s\theta s\alpha & a c\theta \\\\ s\theta & c\theta c\alpha & -c\theta s\alpha & a s\theta \\\\ 0 & s\alpha & c\alpha & d \\\\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+整个过程就是把每一节的变换乘起来表示为总变换$T_{6}^{0}$：
+
+$$T_{6}^{0}=A_{1}A_{2}A_{3}A_{4}A_{5}A_{6}$$
+
+{% note success %}
+得到$T_{6}^{0}$也就意味着正解完成了。
+
+把里面的`R3x3`提取出来就是一个标识机械臂末端在基座坐标系下的方位的三维旋转矩阵，此时你可以用我们刚刚说过的三维旋转矩阵的公式，把里面的**欧拉角**给解出来。然后第四列的位置矢量`P3x1`即为标识着基座原点到末端的**XYZ**的距离。
+{% endnote %}
 
 #### 逆解SovleIK
 
