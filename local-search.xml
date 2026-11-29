@@ -64,7 +64,7 @@
     <link href="/2026/11/17/%E5%85%B3%E4%BA%8EDummy-Robot%E6%9C%BA%E6%A2%B0%E8%87%82%E7%9A%84%E4%B8%80%E5%88%87/README/"/>
     <url>/2026/11/17/%E5%85%B3%E4%BA%8EDummy-Robot%E6%9C%BA%E6%A2%B0%E8%87%82%E7%9A%84%E4%B8%80%E5%88%87/README/</url>
     
-    <content type="html"><![CDATA[<h3 id="关于「Dummy-Robot」机械臂的一切"><a href="#关于「Dummy-Robot」机械臂的一切" class="headerlink" title="关于「Dummy-Robot」机械臂的一切"></a>关于「Dummy-Robot」机械臂的一切</h3><h3 id="Author-kkl"><a href="#Author-kkl" class="headerlink" title="Author: kkl"></a>Author: kkl</h3><div class="note note-warning">            <p>该笔记目前处于积极开发阶段。</p>          </div><p><strong><em>-&gt; 先来个成品展示：</em></strong></p><div class="group-image-container"><div class="group-image-row"><div class="group-image-wrap"><img src="/images/关于Dummy-Robot机械臂的一切/image-0.jpg" alt="" width = "" height = "" style="border-radius: 15px;"></div><div class="group-image-wrap"><img src="/images/关于Dummy-Robot机械臂的一切/image-1.jpg" alt="" width = "" height = "" style="border-radius: 15px;"></div></div><div class="group-image-row"><div class="group-image-wrap"><img src="/images/关于Dummy-Robot机械臂的一切/image-4.jpg" alt="" width = "" height = "" style="border-radius: 15px;"></div><div class="group-image-wrap"><img src="/images/关于Dummy-Robot机械臂的一切/image-5.jpg" alt="" width = "" height = "" style="border-radius: 15px;"></div></div></div><div class="note note-success">            <p>很久以前就有想要复刻dummy的想法了，但是那时候大学还没有毕业，钱包吃紧，于是还没开始就结束了。</p><p>这次刚好工作上没这么忙，也有一定固定的经济收入，加上想要学习比较前沿的VLA模型、经典运动学控制理论等，机械臂是一个非常不错的选择。作为一个完全开源的项目，dummy无论从技术含金量、性价比到生态来说都是非常值得的项目。过程中从零到一，电路布局、电机算法、结构设计、通信协议、姿态控制，对我而言都十分新颖，十分有参考意义。</p><p>That‘s enough！我大致是从国庆节那段时间开始做起的，本来想着趁着十一假期把所有需要用到的步进电机和控制板的pcb都焊接好，没想到物流和淘宝商家都放假了，等待永远在占用时间的大头（sad。后面陆陆续续做下来，一共8块pcb、6个步进电机、5个谐波减速。用pla打印了结构件验证了方案，然后因为材料刚性问题运动起来十分的抖动明显，最后换成了cnc，稳定性变得非常的好。精度还没有测试，目测还是很不错的，后续可以重复测试打一下千分表。</p><p>截至现在2026.11.12，目前已经实现了机械臂的基本功能，第一次复刻dummy，我是复刻的任同学的版本，给自己留了一些试错成本，总体花费大概在3k - 4k，开销大头主要还是在谐波减速器和cnc上。这一路上还是踩了不少坑的，打螺丝、装电机、装谐波的经历还历历在目，每次装配都手忙脚乱装配大半天，特别是换cnc的时候还要把原来装好的手子又全部拆下来，再装一次，现在闭眼都能装了（熟能生巧简直了…，其中记录了一些过程，一些tips，一些可以优化的点，后面会慢慢更新。</p><p>这个帖子主要还是为了记录学习运控相关算法、通信协议等的内容，同时后续加入深度视觉后，基于这个手子入坑一下其他更加深入的机械臂玩法：重力补偿、拖动示教、轨迹规划、柔顺、笛卡尔空间阻抗控制等等。可以期待一下嗷！</p><p><strong>– 2026.11.12</strong></p>          </div><div class="note note-info">            <p>…</p>          </div><hr><h3 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h3><p><strong><em>本篇文章将简述如何从零到一玩转「Dummy-Robot」。</em></strong></p><ul><li>机器人学导论教程视频（林沛群：<a href="https://www.bilibili.com/video/BV1v4411H7ez/">https://www.bilibili.com/video/BV1v4411H7ez/</a></li></ul><hr><h3 id="Dummy-V2的DH参数"><a href="#Dummy-V2的DH参数" class="headerlink" title="Dummy-V2的DH参数"></a>Dummy-V2的DH参数</h3><figure><img src="/images/关于Dummy-Robot机械臂的一切/image-3.jpg" alt="机械臂结构描述" width = "" height = "" style="border-radius: 15px;"><figcaption>机械臂DH参数含义描述</figcaption></figure><figure><img src="/images/关于Dummy-Robot机械臂的一切/image-2.jpg" alt="Dummy-V2的DH参数" width = "" height = "" style="border-radius: 15px;"><figcaption>Dummy-V2的DH参数</figcaption></figure><h3 id="运动学"><a href="#运动学" class="headerlink" title="运动学"></a>运动学</h3><h4 id="正解SovleFK"><a href="#正解SovleFK" class="headerlink" title="正解SovleFK"></a>正解SovleFK</h4><h4 id="逆解SovleIK"><a href="#逆解SovleIK" class="headerlink" title="逆解SovleIK"></a>逆解SovleIK</h4><h3 id="tips"><a href="#tips" class="headerlink" title="tips"></a>tips</h3><h4 id="右手定则"><a href="#右手定则" class="headerlink" title="右手定则"></a>右手定则</h4><p>机械臂的关节呈直角垂直分布时，可以使用右手定则去判断α的正负：</p><p><strong>大拇指指向重合轴的方向，顺着四指方向移动角度为正。</strong></p><p>Ps：当然，如果对机械臂的方向有误，其实可以通过设置参数正负值来纠正，不必太过于纠结是顺逆时针。一开始在方向上纠结只会玩死自己哈。</p><figure><img src="/images/关于Dummy-Robot机械臂的一切/image-6.jpg" alt="" width = "" height = "" style="border-radius: 15px;"><figcaption></figcaption></figure><p>…</p><hr><h3 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h3><h4 id="资源获取"><a href="#资源获取" class="headerlink" title="资源获取"></a>资源获取</h4><p><strong>DUMMY 机械臂 V2版本视频中展示模型全部资料，任同学整理：</strong><br>链接：<a href="https://pan.quark.cn/s/48411f1e7d93">https://pan.quark.cn/s/48411f1e7d93</a><br>提取码：UvkP</p><h4 id="鸣谢"><a href="#鸣谢" class="headerlink" title="鸣谢"></a>鸣谢</h4><ul><li>稚晖君：<a href="https://github.com/peng-zhihui/Dummy-Robot">https://github.com/peng-zhihui/Dummy-Robot</a></li><li>不爱学习任同学：<a href="https://www.bilibili.com/video/BV18x421Q7Td/">https://www.bilibili.com/video/BV18x421Q7Td/</a></li><li>木子晓汶：<a href="https://gitee.com/switchpi/dummy">https://gitee.com/switchpi/dummy</a></li><li>arthur-zhu：<a href="https://www.bilibili.com/video/BV1Gy421h7MS/">https://www.bilibili.com/video/BV1Gy421h7MS/</a></li></ul>]]></content>
+    <content type="html"><![CDATA[<h3 id="关于「Dummy-Robot」机械臂的一切"><a href="#关于「Dummy-Robot」机械臂的一切" class="headerlink" title="关于「Dummy-Robot」机械臂的一切"></a>关于「Dummy-Robot」机械臂的一切</h3><h3 id="Author-kkl"><a href="#Author-kkl" class="headerlink" title="Author: kkl"></a>Author: kkl</h3><div class="note note-warning">            <p>该笔记目前处于积极开发阶段。</p>          </div><p><strong><em>-&gt; 先来个成品展示：</em></strong></p><div class="group-image-container"><div class="group-image-row"><div class="group-image-wrap"><img src="/images/关于Dummy-Robot机械臂的一切/image-0.jpg" alt="" width = "" height = "" style="border-radius: 15px;"></div><div class="group-image-wrap"><img src="/images/关于Dummy-Robot机械臂的一切/image-1.jpg" alt="" width = "" height = "" style="border-radius: 15px;"></div></div><div class="group-image-row"><div class="group-image-wrap"><img src="/images/关于Dummy-Robot机械臂的一切/image-4.jpg" alt="" width = "" height = "" style="border-radius: 15px;"></div><div class="group-image-wrap"><img src="/images/关于Dummy-Robot机械臂的一切/image-5.jpg" alt="" width = "" height = "" style="border-radius: 15px;"></div></div></div><div class="note note-success">            <p>很久以前就有想要复刻dummy的想法了，但是那时候大学还没有毕业，钱包吃紧，于是还没开始就结束了。</p><p>这次刚好工作上没这么忙，也有一定固定的经济收入，加上想要学习比较前沿的VLA模型、经典运动学控制理论等，机械臂是一个非常不错的选择。作为一个完全开源的项目，dummy无论从技术含金量、性价比到生态来说都是非常值得的项目。过程中从零到一，电路布局、电机算法、结构设计、通信协议、姿态控制，对我而言都十分新颖，十分有参考意义。</p><p>That‘s enough！我大致是从国庆节那段时间开始做起的，本来想着趁着十一假期把所有需要用到的步进电机和控制板的pcb都焊接好，没想到物流和淘宝商家都放假了，等待永远在占用时间的大头（sad。后面陆陆续续做下来，一共8块pcb、6个步进电机、5个谐波减速。用pla打印了结构件验证了方案，然后因为材料刚性问题运动起来十分的抖动明显，最后换成了cnc，稳定性变得非常的好。精度还没有测试，目测还是很不错的，后续可以重复测试打一下千分表。</p><p>截至现在2026.11.12，目前已经实现了机械臂的基本功能，第一次复刻dummy，我是复刻的任同学的版本，给自己留了一些试错成本，总体花费大概在3k - 4k，开销大头主要还是在谐波减速器和cnc上。这一路上还是踩了不少坑的，打螺丝、装电机、装谐波的经历还历历在目，每次装配都手忙脚乱装配大半天，特别是换cnc的时候还要把原来装好的手子又全部拆下来，再装一次，现在闭眼都能装了（熟能生巧简直了…，其中记录了一些过程，一些tips，一些可以优化的点，后面会慢慢更新。</p><p>这个帖子主要还是为了记录学习运控相关算法、通信协议等的内容，同时后续加入深度视觉后，基于这个手子入坑一下其他更加深入的机械臂玩法：重力补偿、拖动示教、轨迹规划、柔顺、笛卡尔空间阻抗控制等等。可以期待一下嗷！</p><p><strong>– 2026.11.12</strong></p>          </div><div class="note note-info">            <p>…</p>          </div><hr><h3 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h3><p><strong><em>本篇文章将简述如何从零到一玩转「Dummy-Robot」。</em></strong></p><ul><li>机器人学导论教程视频（林沛群：<a href="https://www.bilibili.com/video/BV1v4411H7ez/">https://www.bilibili.com/video/BV1v4411H7ez/</a></li></ul><hr><h3 id="Dummy-V2的DH参数"><a href="#Dummy-V2的DH参数" class="headerlink" title="Dummy-V2的DH参数"></a>Dummy-V2的DH参数</h3><figure><img src="/images/关于Dummy-Robot机械臂的一切/image-3.jpg" alt="机械臂结构描述" width = "" height = "" style="border-radius: 15px;"><figcaption>机械臂DH参数含义描述</figcaption></figure><figure><img src="/images/关于Dummy-Robot机械臂的一切/image-2.jpg" alt="Dummy-V2的DH参数" width = "" height = "" style="border-radius: 15px;"><figcaption>Dummy-V2的DH参数</figcaption></figure><figure><img src="/images/关于Dummy-Robot机械臂的一切/image-8.jpg" alt="" width = "" height = "" style="border-radius: 15px;"><figcaption></figcaption></figure><p>标准顺序是 θ,d,a,α：关节转角、连杆偏置、连杆长度、连杆扭角。</p><blockquote><p>DH四参数里只有θ是变量，其他都是结构确定的常量。</p></blockquote><h3 id="运动学"><a href="#运动学" class="headerlink" title="运动学"></a>运动学</h3><h4 id="旋转矩阵"><a href="#旋转矩阵" class="headerlink" title="旋转矩阵"></a>旋转矩阵</h4><h5 id="二维旋转矩阵"><a href="#二维旋转矩阵" class="headerlink" title="二维旋转矩阵"></a>二维旋转矩阵</h5><p>二维平面里，把一个点绕原点逆时针转 $\theta$，等价于把它的坐标左乘上一个矩阵，这就是标准的二维旋转矩阵（同时满足正交矩阵特性）：</p><p>$$R(\theta)&#x3D;\begin{bmatrix} \cos\theta &amp; -\sin\theta \\ \sin\theta &amp; \cos\theta \end{bmatrix}$$</p><p>绕x轴，$x$ 不动，在 $(y,z)$ 里转（记作 $R_{x}(\theta)$）：</p><p>$$\begin{bmatrix} y^{\prime} \\ z^{\prime} \end{bmatrix}&#x3D;\begin{bmatrix} \cos\theta &amp; -\sin\theta \\ \sin\theta &amp; \cos\theta \end{bmatrix}\begin{bmatrix} y \\ z \end{bmatrix}&#x3D;\begin{bmatrix} y\cos\theta-z\sin\theta \\ y\sin\theta+z\cos\theta \end{bmatrix}\qquad x^{\prime}&#x3D;x$$</p><p>绕z轴，$z$ 不动，在 $(x,y)$ 里转（记作 $R_{z}(\theta)$）：</p><p>$$\begin{bmatrix} x^{\prime} \\ y^{\prime} \end{bmatrix}&#x3D;\begin{bmatrix} \cos\theta &amp; -\sin\theta \\ \sin\theta &amp; \cos\theta \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}&#x3D;\begin{bmatrix} x\cos\theta-y\sin\theta \\ x\sin\theta+y\cos\theta \end{bmatrix}\qquad z^{\prime}&#x3D;z$$</p><p>绕y轴，$y$ 不动，在 $(x,z)$ 里转（记作 $R_{y}(\theta)$）：</p><p>$$\begin{bmatrix} x^{\prime} \\ z^{\prime} \end{bmatrix}&#x3D;\begin{bmatrix} \cos\theta &amp; \sin\theta \\ -\sin\theta &amp; \cos\theta \end{bmatrix}\begin{bmatrix} x \\ z \end{bmatrix}&#x3D;\begin{bmatrix} x\cos\theta+z\sin\theta \\ -x\sin\theta+z\cos\theta \end{bmatrix}\qquad y^{\prime}&#x3D;y$$</p><div class="note note-note">            <p><strong>在绕y轴的时候，需要稍微注意：</strong>三维里我们习惯按 $(x,y,z)$ 的列式顺序写，可右手系三维坐标里，绕y轴逆时针旋转却是从x到z，这时候 $(z,x)$ 这两个行向量得对调一次位置 -&gt; 行列式对调相当于集体乘上负号，<code>cos</code>为偶函数不变，<code>sin</code> 为奇函数于是符号就反过来了，这就是三维矩阵图里绕 $y$ 的那张看起来”歪”的原因，不是算错，是坐标排列顺序跟另外两个相反。看下图可以看出差异：</p><figure><img src="/images/关于Dummy-Robot机械臂的一切/image-7.jpg" alt="" width = "" height = "" style="border-radius: 15px;"><figcaption></figcaption></figure>          </div><h5 id="三维旋转矩阵"><a href="#三维旋转矩阵" class="headerlink" title="三维旋转矩阵"></a>三维旋转矩阵</h5><blockquote><p>三维里绕单轴转，本质就是把这 2×2 塞进 3×3 的对应位置：被绕的轴在对角线上放 1、同列同行其余补 0，剩下四个格子填上面那张 2×2。</p></blockquote><p>绕 $x$ 转（记作 $R_{x}(\alpha)$）：</p><p>$$\begin{bmatrix} x^{\prime} \\ y^{\prime} \\ z^{\prime} \end{bmatrix}&#x3D;\begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 0 &amp; \cos\alpha &amp; -\sin\alpha \\ 0 &amp; \sin\alpha &amp; \cos\alpha \end{bmatrix}\begin{bmatrix} x \\ y \\ z \end{bmatrix}&#x3D;\begin{bmatrix} x \\ y\cos\alpha-z\sin\alpha \\ y\sin\alpha+z\cos\alpha \end{bmatrix}$$</p><p>绕 $y$ 转（记作 $R_{y}(\beta)$）：</p><p>$$\begin{bmatrix} x^{\prime} \\ y^{\prime} \\ z^{\prime} \end{bmatrix}&#x3D;\begin{bmatrix} \cos\beta &amp; 0 &amp; \sin\beta \\ 0 &amp; 1 &amp; 0 \\ -\sin\beta &amp; 0 &amp; \cos\beta \end{bmatrix}\begin{bmatrix} x \\ y \\ z \end{bmatrix}&#x3D;\begin{bmatrix} x\cos\beta+z\sin\beta \\ y \\ -x\sin\beta+z\cos\beta \end{bmatrix}$$</p><p>绕 $z$ 转（记作 $R_{z}(\gamma)$）：</p><p>$$\begin{bmatrix} x^{\prime} \\ y^{\prime} \\ z^{\prime} \end{bmatrix}&#x3D;\begin{bmatrix} \cos\gamma &amp; -\sin\gamma &amp; 0 \\ \sin\gamma &amp; \cos\gamma &amp; 0 \\ 0 &amp; 0 &amp; 1 \end{bmatrix}\begin{bmatrix} x \\ y \\ z \end{bmatrix}&#x3D;\begin{bmatrix} x\cos\gamma-y\sin\gamma \\ x\sin\gamma+y\cos\gamma \\ z \end{bmatrix}$$</p><p>一个姿态，可以拆成”先绕 Z 转 $\gamma$、再绕 Y 转 $\beta$、最后绕 X 转 $\alpha$”这三次旋转 —— 注意这三次都是绕<strong>物体自己身上</strong>的轴转（动轴 &#x2F; 内旋），航空里的 yaw-pitch-roll 就是这么定义的。三次连乘，就得到完整的三维旋转矩阵：</p><p>$$R&#x3D;R_{z}(\gamma)R_{y}(\beta)R_{x}(\alpha)&#x3D;\begin{bmatrix} \cos\gamma\cos\beta &amp; \cos\gamma\sin\beta\sin\alpha-\sin\gamma\cos\alpha &amp; \cos\gamma\sin\beta\cos\alpha+\sin\gamma\sin\alpha \\ \sin\gamma\cos\beta &amp; \sin\gamma\sin\beta\sin\alpha+\cos\gamma\cos\alpha &amp; \sin\gamma\sin\beta\cos\alpha-\cos\gamma\sin\alpha \\ -\sin\beta &amp; \cos\beta\sin\alpha &amp; \cos\beta\cos\alpha \end{bmatrix}$$</p><h4 id="正解SovleFK"><a href="#正解SovleFK" class="headerlink" title="正解SovleFK"></a>正解SovleFK</h4><p>$A_{i}$叫<strong>连杆变换矩阵</strong>，由 4 个 DH 参数按固定顺序搭出来：</p><p>$$A_{i}&#x3D;R_{z}(\theta_{i})T_{z}(d_{i})T_{x}(a_{i})R_{x}(\alpha_{i})$$</p><p>$$R_{i}&#x3D;R_{z}(\theta_{i})R_{x}(\alpha_{i})&#x3D;\begin{bmatrix} c\theta &amp; -s\theta c\alpha &amp; s\theta s\alpha \\ s\theta &amp; c\theta c\alpha &amp; -c\theta s\alpha \\ 0 &amp; s\alpha &amp; c\alpha \end{bmatrix}$$</p><p>把平移也算进来，整节齐次变换矩阵就是：</p><p>$$A_{i}&#x3D;\begin{bmatrix} c\theta &amp; -s\theta c\alpha &amp; s\theta s\alpha &amp; a c\theta \\ s\theta &amp; c\theta c\alpha &amp; -c\theta s\alpha &amp; a s\theta \\ 0 &amp; s\alpha &amp; c\alpha &amp; d \\ 0 &amp; 0 &amp; 0 &amp; 1 \end{bmatrix}$$</p><p>整个过程就是把每一节的变换乘起来表示为总变换$T_{6}^{0}$：</p><p>$$T_{6}^{0}&#x3D;A_{1}A_{2}A_{3}A_{4}A_{5}A_{6}$$</p><div class="note note-success">            <p>得到$T_{6}^{0}$也就意味着正解完成了。</p><p>把里面的<code>R3x3</code>提取出来就是一个标识机械臂末端在基座坐标系下的方位的三维旋转矩阵，此时你可以用我们刚刚说过的三维旋转矩阵的公式，把里面的<strong>欧拉角</strong>给解出来。然后第四列的位置矢量<code>P3x1</code>即为标识着基座原点到末端的<strong>XYZ</strong>的距离。</p>          </div><h4 id="逆解SovleIK"><a href="#逆解SovleIK" class="headerlink" title="逆解SovleIK"></a>逆解SovleIK</h4><h3 id="tips"><a href="#tips" class="headerlink" title="tips"></a>tips</h3><h4 id="右手定则"><a href="#右手定则" class="headerlink" title="右手定则"></a>右手定则</h4><p>机械臂的关节呈直角垂直分布时，可以使用右手定则去判断α的正负：</p><p><strong>大拇指指向重合轴的方向，顺着四指方向移动角度为正。</strong></p><p>Ps：当然，如果对机械臂的方向有误，其实可以通过设置参数正负值来纠正，不必太过于纠结是顺逆时针。一开始在方向上纠结只会玩死自己哈。</p><figure><img src="/images/关于Dummy-Robot机械臂的一切/image-6.jpg" alt="" width = "" height = "" style="border-radius: 15px;"><figcaption></figcaption></figure><p>…</p><hr><h3 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h3><h4 id="资源获取"><a href="#资源获取" class="headerlink" title="资源获取"></a>资源获取</h4><p><strong>DUMMY 机械臂 V2版本视频中展示模型全部资料，任同学整理：</strong><br>链接：<a href="https://pan.quark.cn/s/48411f1e7d93">https://pan.quark.cn/s/48411f1e7d93</a><br>提取码：UvkP</p><h4 id="鸣谢"><a href="#鸣谢" class="headerlink" title="鸣谢"></a>鸣谢</h4><ul><li>稚晖君：<a href="https://github.com/peng-zhihui/Dummy-Robot">https://github.com/peng-zhihui/Dummy-Robot</a></li><li>不爱学习任同学：<a href="https://www.bilibili.com/video/BV18x421Q7Td/">https://www.bilibili.com/video/BV18x421Q7Td/</a></li><li>木子晓汶：<a href="https://gitee.com/switchpi/dummy">https://gitee.com/switchpi/dummy</a></li><li>arthur-zhu：<a href="https://www.bilibili.com/video/BV1Gy421h7MS/">https://www.bilibili.com/video/BV1Gy421h7MS/</a></li></ul>]]></content>
     
     
     <categories>
@@ -107,9 +107,9 @@
     
     <tags>
       
-      <tag>life</tag>
-      
       <tag>work</tag>
+      
+      <tag>life</tag>
       
       <tag>dreame</tag>
       
@@ -2116,11 +2116,11 @@
   
   
   <entry>
-    <title>八股文｜场景篇</title>
-    <link href="/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/scene/"/>
-    <url>/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/scene/</url>
+    <title>八股文｜RTOS篇</title>
+    <link href="/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/RTOS/"/>
+    <url>/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/RTOS/</url>
     
-    <content type="html"><![CDATA[<h3 id="八股文｜场景篇"><a href="#八股文｜场景篇" class="headerlink" title="八股文｜场景篇"></a>八股文｜场景篇</h3><h3 id="Author：-kkl"><a href="#Author：-kkl" class="headerlink" title="Author：@kkl"></a>Author：@kkl</h3><div class="note note-success">            <p>该文章等待施工👷…</p>          </div><hr><h2 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h2><p>…</p><h2 id="开始"><a href="#开始" class="headerlink" title="开始"></a>开始</h2><p>…</p><hr><h2 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h2><p>…</p>]]></content>
+    <content type="html"><![CDATA[<h3 id="八股文｜RTOS篇"><a href="#八股文｜RTOS篇" class="headerlink" title="八股文｜RTOS篇"></a>八股文｜RTOS篇</h3><h3 id="Author：-kkl"><a href="#Author：-kkl" class="headerlink" title="Author：@kkl"></a>Author：@kkl</h3><div class="note note-success">            <p>该文章等待施工👷…</p>          </div><hr><h2 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h2><p>…</p><h2 id="开始"><a href="#开始" class="headerlink" title="开始"></a>开始</h2><p>…</p><hr><h2 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h2><p>…</p>]]></content>
     
     
     <categories>
@@ -2166,11 +2166,36 @@
   
   
   <entry>
-    <title>八股文｜RTOS篇</title>
-    <link href="/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/RTOS/"/>
-    <url>/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/RTOS/</url>
+    <title>八股文｜GUI篇</title>
+    <link href="/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/gui/"/>
+    <url>/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/gui/</url>
     
-    <content type="html"><![CDATA[<h3 id="八股文｜RTOS篇"><a href="#八股文｜RTOS篇" class="headerlink" title="八股文｜RTOS篇"></a>八股文｜RTOS篇</h3><h3 id="Author：-kkl"><a href="#Author：-kkl" class="headerlink" title="Author：@kkl"></a>Author：@kkl</h3><div class="note note-success">            <p>该文章等待施工👷…</p>          </div><hr><h2 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h2><p>…</p><h2 id="开始"><a href="#开始" class="headerlink" title="开始"></a>开始</h2><p>…</p><hr><h2 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h2><p>…</p>]]></content>
+    <content type="html"><![CDATA[<h3 id="八股文｜GUI篇"><a href="#八股文｜GUI篇" class="headerlink" title="八股文｜GUI篇"></a>八股文｜GUI篇</h3><h3 id="Author：-kkl"><a href="#Author：-kkl" class="headerlink" title="Author：@kkl"></a>Author：@kkl</h3><div class="note note-success">            <p>该文章等待施工👷…</p>          </div><hr><h2 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h2><div class="note note-info">            <p><strong>身为一位专业的<code>ui boy</code>，你需要具备以下技能：</strong></p><ol><li>资源优化、性能优化、内存占用优化、裁剪；</li><li>底层实现原理（对象树、样式系统、事件机制、display&#x2F;input、对象生命周期、缓存刷新、观察者、移植；</li><li>渲染管线和图形基础：双缓冲&#x2F;部分刷新、脏矩形、合成、帧率与撕裂、字体渲染（FreeType）、图片解码（PNG&#x2F;JPEG&#x2F;SVG&#x2F;WebP）、动画曲线与插值；</li><li>assets管理、多国语言切换、通信协议解析、各种交互（触摸、手势、按钮、编码器）、屏幕适配（多分辨率&#x2F;多DPI）；</li><li>具备GUI性能分析与调优经验：使用perf&#x2F;strace&#x2F;gdb定位问题，内存泄露&#x2F;死锁问题排查，内存峰值控制，启动速度提升；</li><li>熟悉GUI与底层模块解耦设计，能设计稳定的数据流与异步消息机制（事件总线、IPC、跨线程刷新等）；</li><li>有自动化GUI测试、Monkey测试、稳定性回归体系搭建经验；</li><li>熟悉GUI上层应用框架（如MVVM、MVC、页面栈、跨页面状态共享、页面调度、状态管理、资源管理、观察者、状态机、命令模式）；</li><li>搭建自有GUI资源管线工作流（设计稿 -&gt; 切图&#x2F;字体&#x2F;动效 -&gt; 自动化构建）;</li></ol><p>…</p>          </div><p>…</p><h2 id="开始"><a href="#开始" class="headerlink" title="开始"></a>开始</h2><p>…</p><hr><h2 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h2><p>…</p>]]></content>
+    
+    
+    <categories>
+      
+      <category>Study Page</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>work</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
+    <title>八股文｜场景篇</title>
+    <link href="/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/scene/"/>
+    <url>/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/scene/</url>
+    
+    <content type="html"><![CDATA[<h3 id="八股文｜场景篇"><a href="#八股文｜场景篇" class="headerlink" title="八股文｜场景篇"></a>八股文｜场景篇</h3><h3 id="Author：-kkl"><a href="#Author：-kkl" class="headerlink" title="Author：@kkl"></a>Author：@kkl</h3><div class="note note-success">            <p>该文章等待施工👷…</p>          </div><hr><h2 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h2><p>…</p><h2 id="开始"><a href="#开始" class="headerlink" title="开始"></a>开始</h2><p>…</p><hr><h2 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h2><p>…</p>]]></content>
     
     
     <categories>
@@ -2196,31 +2221,6 @@
     <url>/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/klipper/</url>
     
     <content type="html"><![CDATA[<h3 id="八股文｜klipper篇"><a href="#八股文｜klipper篇" class="headerlink" title="八股文｜klipper篇"></a>八股文｜klipper篇</h3><h3 id="Author：-kkl"><a href="#Author：-kkl" class="headerlink" title="Author：@kkl"></a>Author：@kkl</h3><div class="note note-success">            <p>该文章等待施工👷…</p>          </div><hr><h2 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h2><p>…</p><h2 id="开始"><a href="#开始" class="headerlink" title="开始"></a>开始</h2><p>…</p><hr><h2 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h2><p>…</p>]]></content>
-    
-    
-    <categories>
-      
-      <category>Study Page</category>
-      
-    </categories>
-    
-    
-    <tags>
-      
-      <tag>work</tag>
-      
-    </tags>
-    
-  </entry>
-  
-  
-  
-  <entry>
-    <title>八股文｜GUI篇</title>
-    <link href="/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/gui/"/>
-    <url>/2023/01/01/%E5%85%AB%E8%82%A1%E6%96%87/gui/</url>
-    
-    <content type="html"><![CDATA[<h3 id="八股文｜GUI篇"><a href="#八股文｜GUI篇" class="headerlink" title="八股文｜GUI篇"></a>八股文｜GUI篇</h3><h3 id="Author：-kkl"><a href="#Author：-kkl" class="headerlink" title="Author：@kkl"></a>Author：@kkl</h3><div class="note note-success">            <p>该文章等待施工👷…</p>          </div><hr><h2 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h2><div class="note note-info">            <p><strong>身为一位专业的<code>ui boy</code>，你需要具备以下技能：</strong></p><ol><li>资源优化、性能优化、内存占用优化、裁剪；</li><li>底层实现原理（对象树、样式系统、事件机制、display&#x2F;input、对象生命周期、缓存刷新、观察者、移植；</li><li>渲染管线和图形基础：双缓冲&#x2F;部分刷新、脏矩形、合成、帧率与撕裂、字体渲染（FreeType）、图片解码（PNG&#x2F;JPEG&#x2F;SVG&#x2F;WebP）、动画曲线与插值；</li><li>assets管理、多国语言切换、通信协议解析、各种交互（触摸、手势、按钮、编码器）、屏幕适配（多分辨率&#x2F;多DPI）；</li><li>具备GUI性能分析与调优经验：使用perf&#x2F;strace&#x2F;gdb定位问题，内存泄露&#x2F;死锁问题排查，内存峰值控制，启动速度提升；</li><li>熟悉GUI与底层模块解耦设计，能设计稳定的数据流与异步消息机制（事件总线、IPC、跨线程刷新等）；</li><li>有自动化GUI测试、Monkey测试、稳定性回归体系搭建经验；</li><li>熟悉GUI上层应用框架（如MVVM、MVC、页面栈、跨页面状态共享、页面调度、状态管理、资源管理、观察者、状态机、命令模式）；</li><li>搭建自有GUI资源管线工作流（设计稿 -&gt; 切图&#x2F;字体&#x2F;动效 -&gt; 自动化构建）;</li></ol><p>…</p>          </div><p>…</p><h2 id="开始"><a href="#开始" class="headerlink" title="开始"></a>开始</h2><p>…</p><hr><h2 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h2><p>…</p>]]></content>
     
     
     <categories>
