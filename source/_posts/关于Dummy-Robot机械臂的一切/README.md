@@ -79,6 +79,10 @@ That‘s enough！我大致是从国庆节那段时间开始做起的，本来�
 
 ### Dummy-V2的DH参数
 
+{% note primary %}
+Plus：因为Dummy代码里面使用的是标准DH，所以我们这里跟接下来的算法讲解的也会使用`Standard DH`。
+{% endnote %}
+
 <figure>
 <img src="/images/关于Dummy-Robot机械臂的一切/image-3.jpg" alt="机械臂结构描述" width = "" height = "" style="border-radius: 15px;">
 <figcaption>机械臂DH参数含义描述</figcaption>
@@ -94,7 +98,7 @@ That‘s enough！我大致是从国庆节那段时间开始做起的，本来�
 <figcaption></figcaption>
 </figure>
 
-标准顺序是 θ,d,a,α：关节转角、连杆偏置、连杆长度、连杆扭角。
+标准的DH顺序是 θ, d, a, α：关节转角、连杆偏置、连杆长度、连杆扭角。
 
 > DH四参数里只有θ是变量，其他都是结构确定的常量。
 
@@ -196,6 +200,160 @@ $$p=R_{1}^{0}L_{1}+R_{2}^{0}L_{2}+R_{3}^{0}L_{3}+R_{6}^{0}L_{6}$$
 
 因为Dummy手子是`满足Pieper准则的构型`，于是我们运动学的逆解采用方法为解析解。
 
+**Pieper 准则讲的是**：6 自由度串联臂，只要**后三根轴交于一点**，逆解就能写成闭式解析式。
+
+代价是解变多：肩 2 支 × 肘 2 支 × 腕 2 支 = **8 组**，对应代码里的 `config[8]`。所以下面分两块：**先解前三轴（位置），再解后三轴（姿态）**。
+
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image-9.jpg" alt="" width = "" height = "" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+##### 前三轴
+
+1. **求腕心。** 已知 $T_{6}^{0}$，第四列 $p$ 是**机械臂末端**，不是腕心，两者的距离长度就是沿工具尖 $z$ 方向那最后一段 $L_{WRIST}$：
+
+$$p_{w}=p-R_{6}^{0}\begin{bmatrix}0\\\\ 0\\\\ L_{WRIST}\end{bmatrix}=p-L_{WRIST}\cdot R_{6}^{0}\begin{bmatrix}0\\\\ 0\\\\ 1\end{bmatrix}$$
+
+$$p_{w}=p-L_{WRIST}\cdot z_{6}$$
+
+2. **求 $\theta_{1}$。** 把腕心投影到 $xy$ 平面，它的方位角直接就是 $\theta_{1}$：
+
+$$\theta_{1}=\operatorname{atan2}(p_{wy},\ p_{wx})$$
+
+$$\theta_{1}^{\prime}=\operatorname{atan2}(-p_{wy},\ -p_{wx})=\theta_{1}+\pi$$
+
+求出来的 $\theta_{1}$存在**两个解**，这俩就是把整条臂绕基座转180度，从另一侧绕过去够同一个点 -> 也就是常说的**肩左 / 肩右**。
+
+代码里的 `qs[0]`、`qs[1]` 就是它们。
+
+{% gi 2 2 %}
+
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image-1.png" alt="" width = "400" height = "300" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image.png" alt="" width = "400" height = "300" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+{% endgi %}
+
+{% note light %}
+
+**这里藏着第一个奇异点**：腕心正好落在基座 $z$ 轴上时（$p_{wx}=p_{wy}=0$），$\operatorname{atan2}(0,0)$ 没有定义，$\theta_{1}$ 可以随便取 —— 整条臂绕基座怎么转，腕心都不动。固件的做法是**沿用上一时刻的 $\theta_{1}$** ，同时把整组解标成无效（`solFlag` 置 −1）。
+
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image-3.png" alt="" width = "" height = "" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+{% endnote %}
+
+3. **求 $\theta_{2}$。** 换到关节1坐标系，擦着前臂直切一刀。整个三角形都躺在这个平面里，所以先把腕心搬进去：
+
+$$L_{sw}=(R_{1}^{0})^{\mathrm{T}}p_{w}-L_{1}$$
+
+其中 $L_{1}=(D_{BASE},\ -L_{BASE},\ 0)$ 是肩关节 $S$ 在关节1里的位置。因为Pw在基座坐标系中，所以通过左乘旋转矩阵R01的转置让它们处在同一坐标系下，才可加减。
+
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image-4.png" alt="" width = "" height = "" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image-2.png" alt="" width = "" height = "" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+**理想解：余弦定理先拿下 $\theta_{3}^{\ast}$。** 先假装前臂是一根直杆，从肘直接连到腕心。这样理想直杆的"完全伸直"就对应 $\theta_{3}^{\ast}=0$，肘部内角就是 $\angle E=\pi-\theta_{3}^{\ast}$：
+
+$$\cos\angle E=\frac{a_{2}^{2}+a_{3}^{2}-L^{2}}{2a_{2}a_{3}},\qquad \pm\theta_{3}^{\ast}=\pi-\angle E$$
+
+最终得出的解应该是为2组解，所以这里是 $\pm\theta_{3}$.
+
+**真实结构：前臂是折的。** 从肘出来先走 $D_{ELBOW}$，拐直角再走 $L_{FOREARM}$ 到腕心：
+
+$$\alpha_{1}=\arctan\frac{L_{FOREARM}}{D_{ELBOW}},\qquad \alpha_{2}=\arctan\frac{D_{ELBOW}}{L_{FOREARM}}$$
+
+所以零位并不是"完全伸直"。$\theta_{3}=0$ 时前臂已经偏了 $\alpha_{2}$，理想解要整体平移这个常数，**平移永远加 $\alpha_{2}$，$\pm$ 才是肘上 / 肘下。** 
+
+$$\theta_{3}=\alpha_{2}\pm\theta_{3}^{\ast}=\alpha_{2}\pm(\pi-\angle E)$$
+
+{% gi 2 2 %}
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image-6.png" alt="" width = "" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image-5.png" alt="" width = "" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+{% endgi %}
+
+4. **回代求 $\theta_{2}$。** 三角形形状定了，还差把这个三角形摆到正确方位。先把"腕心朝哪"定成一个角：
+
+$$\beta=\operatorname{atan2}(L_{sw,y},\ L_{sw,x})$$
+
+这就是**腕心方位角**：从肩 $S$ 看出去，腕心 $W$ 在剖面里偏了多少度。
+
+大臂 $a_{2}$ 与腕心方向 $SW$ 的夹角就是 $\angle S$，把这段角度让给大臂，剩下的才是 $\theta_{2}$：
+
+$$\theta_{2}=\beta\mp\angle S=\begin{cases}\beta+\angle S, & \theta_{3}^{\ast}<0\\\\ \beta-\angle S, & \theta_{3}^{\ast}>0\end{cases}$$
+
+$\angle S$ 有现成的余弦定理版本：
+
+$$\angle S=\arccos\frac{a_{2}^{2}+L^{2}-a_{3}^{2}}{2a_{2}L}$$
+
+也可以绕开 $L$，直接用关节角一步算出来：
+
+$$\angle S=\operatorname{atan2}\left(a_{3}\sin\theta_{3}^{\ast},\ a_{2}+a_{3}\cos\theta_{3}^{\ast}\right)$$
+
+<figure>
+<img src="/images/关于Dummy-Robot机械臂的一切/image-7.png" alt="" width = "" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+{% note light %}
+**关于REF程式为什么在公式末尾还 $+\frac{\pi}{2}$ —— 那是它 DH 的事，不属于几何。** 上面 $\theta_{2}=\beta\mp\angle S$ 换任何一套参数都成立。固件非要再加 $90^{\circ}$，是因为它的 DH 把 $\theta_{2}=0$ 定义在大臂**竖直向上**的位置（$home_{2}=-90^{\circ}$），而 $\beta$ 是从剖面横轴 $e$ 量起的，两者正好差一个直角。换成以 $e$ 轴为零位的 DH，这一项直接消失。所以固件里实际写的是：
+
+$$\theta_{2}^{\mathrm{fw}}=\beta\mp\angle S+\frac{\pi}{2}$$
+{% endnote %}
+
+##### 后三轴
+
+1. **先把前三轴挖掉。** 前三轴一定，$R_{3}^{0}$ 就是已知量；目标位姿又给了 $R_{6}^{0}$。两者一除，剩下的正好是手腕自己的姿态：
+
+$$R_{3}^{6}=(R_{3}^{0})^{\mathrm{T}}R_{6}^{0}$$
+
+2. **标准 DH 展开，它就是 ZYZ。** $\alpha_{4}=-90^{\circ}$、$\alpha_{5}=90^{\circ}$、$\alpha_{6}=0^{\circ}$，中间那对 $R_{x}$ 是一次共轭，把绕 $z$ 的转轴搬到 $y$ 上：
+
+$$R_{3}^{6}=R_{z}(\theta_{4})R_{x}(-90^{\circ})R_{z}(\theta_{5})R_{x}(90^{\circ})R_{z}(\theta_{6})=R_{z}(\theta_{4})R_{y}(\theta_{5})R_{z}(\theta_{6})$$
+
+记 $c_{i}=\cos\theta_{i}$、$s_{i}=\sin\theta_{i}$，展开：
+
+$$R_{3}^{6}=\begin{bmatrix}c_{4}c_{5}c_{6}-s_{4}s_{6} & -c_{4}c_{5}s_{6}-s_{4}c_{6} & c_{4}s_{5}\\\\ s_{4}c_{5}c_{6}+c_{4}s_{6} & -s_{4}c_{5}s_{6}+c_{4}c_{6} & s_{4}s_{5}\\\\ -s_{5}c_{6} & s_{5}s_{6} & c_{5}\end{bmatrix}$$
+
+3. **求 $\theta_{5}$** ，第9个元素落单。$r_{33}$ 里只剩一个 $\theta_{5}$：
+
+$$\theta_{5}=\pm\arccos r_{33}$$
+
+这里 $\theta_{5}$ 有2组解，两个符号就是**腕上 / 腕下**：同一个腕点，手爪朝前翻还是朝后翻。固件取的就是 `R36[8]`。
+
+4. **$\theta_{4}$、$\theta_{6}$ 看第三列和第三行。** 第三列挂着 $\theta_{4}$，第三行挂着 $\theta_{6}$，两处都带着 $s_{5}$：
+
+$$\theta_{4}=\operatorname{atan2}\left(\frac{r_{23}}{s_{5}},\ \frac{r_{13}}{s_{5}}\right),\qquad \theta_{6}=\operatorname{atan2}\left(\frac{r_{32}}{s_{5}},\ -\frac{r_{31}}{s_{5}}\right)$$
+
+5. **$\theta_{5}=0^{\circ}$ 或 $180^{\circ}$ 时退化成万向锁。** $s_{5}=0$，分母没了，$\theta_{4}$ 与 $\theta_{6}$ 变成绕同一根轴转，只有和 / 差能定：
+
+$$\theta_{5}=0^{\circ}:\ \ \theta_{4}+\theta_{6}=\operatorname{atan2}(r_{21},\ r_{11})$$
+
+$$\theta_{5}=180^{\circ}:\ \ \theta_{4}-\theta_{6}=\operatorname{atan2}(-r_{21},\ -r_{11})$$
+
+固件的做法是**沿用上一时刻的 $\theta_{4}$** ，再回代算出 $\theta_{6}$，同时把这组标成无效（`solFlag` 置 −1）。
+
+6. **总共 8 组。** 肩左右 × 肘上下 × 腕上下，$2\times2\times2$。全部回代正解，挑误差最小的那组。
 
 ### tips
 
