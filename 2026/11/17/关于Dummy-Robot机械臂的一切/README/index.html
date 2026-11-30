@@ -25,7 +25,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zhangkeliang0627.github.io/images/%E5%85%B3%E4%BA%8EDummy-Robot%E6%9C%BA%E6%A2%B0%E8%87%82%E7%9A%84%E4%B8%80%E5%88%87/image-0.jpg">
 <meta property="article:published_time" content="2026-11-16T17:34:00.000Z">
-<meta property="article:modified_time" content="2026-11-30T13:49:31.542Z">
+<meta property="article:modified_time" content="2026-11-30T14:05:54.937Z">
 <meta property="article:author" content="Zhang-keliang">
 <meta property="article:tag" content="Ubuntu">
 <meta property="article:tag" content="机械臂">
@@ -231,7 +231,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          4k words
+          3.9k words
         
       </span>
     
@@ -375,8 +375,10 @@
           </div>
 
 <h4 id="逆解SovleIK"><a href="#逆解SovleIK" class="headerlink" title="逆解SovleIK"></a>逆解SovleIK</h4><p>因为Dummy手子是<code>满足Pieper准则的构型</code>，于是我们运动学的逆解采用方法为解析解。</p>
+<blockquote>
 <p><strong>Pieper 准则讲的是</strong>：6 自由度串联臂，只要<strong>后三根轴交于一点</strong>，逆解就能写成闭式解析式。</p>
-<p>代价是解变多：肩 2 支 × 肘 2 支 × 腕 2 支 &#x3D; <strong>8 组</strong>，对应代码里的 <code>config[8]</code>。所以下面分两块：<strong>先解前三轴（位置），再解后三轴（姿态）</strong>。</p>
+</blockquote>
+<p>代价是解变多：肩2解 × 肘2解 × 腕2解 &#x3D; <strong>8 组</strong>，对应代码里的 <code>config[8]</code>。所以下面分两块：<strong>先解前三轴（位置），再解后三轴（姿态）</strong>。</p>
 <figure>
 <img src="/images/关于Dummy-Robot机械臂的一切/image-9.jpg" srcset="/img/loading.gif" lazyload alt="" width = "" height = "" style="border-radius: 15px;">
 <figcaption></figcaption>
@@ -417,19 +419,18 @@
 
 <p><strong>理想解：余弦定理先拿下 $\theta_{3}^{\ast}$。</strong> 先假装前臂是一根直杆，从肘直接连到腕心。这样理想直杆的”完全伸直”就对应 $\theta_{3}^{\ast}&#x3D;0$，肘部内角就是 $\angle E&#x3D;\pi-\theta_{3}^{\ast}$：</p>
 <p>$$\cos\angle E&#x3D;\frac{a_{2}^{2}+a_{3}^{2}-L^{2}}{2a_{2}a_{3}},\qquad \pm\theta_{3}^{\ast}&#x3D;\pi-\angle E$$</p>
-<p>最终得出的解应该是为2组解，所以这里是 $\pm\theta_{3}$.</p>
+<p>最终得出的应该为<strong>两个解，$\pm$ 对应肘上 &#x2F; 肘下</strong>，所以这里是 $\pm\theta_{3}$.</p>
 <p><strong>真实结构：前臂是折的。</strong> 从肘出来先走 $D_{ELBOW}$，拐直角再走 $L_{FOREARM}$ 到腕心：</p>
 <p>$$\alpha_{1}&#x3D;\arctan\frac{L_{FOREARM}}{D_{ELBOW}},\qquad \alpha_{2}&#x3D;\arctan\frac{D_{ELBOW}}{L_{FOREARM}}$$</p>
-<p>所以零位并不是”完全伸直”。$\theta_{3}&#x3D;0$ 时前臂已经偏了 $\alpha_{2}$，理想解要整体平移这个常数，<strong>平移永远加 $\alpha_{2}$，$\pm$ 才是肘上 &#x2F; 肘下。</strong> </p>
+<p>所以零位并不是”完全伸直”。$\theta_{3}&#x3D;0$ 时前臂已经偏了 $\alpha_{2}$，理想解要整体平移这个常数，<strong>平移永远加 $\alpha_{2}$，</strong> </p>
 <p>$$\theta_{3}&#x3D;\alpha_{2}\pm\theta_{3}^{\ast}&#x3D;\alpha_{2}\pm(\pi-\angle E)$$</p>
 <div class="group-image-container"><div class="group-image-row"><div class="group-image-wrap"><img src="/images/关于Dummy-Robot机械臂的一切/image-6.png" srcset="/img/loading.gif" lazyload alt="" width = "" height = "400" style="border-radius: 15px;"></div><div class="group-image-wrap"><img src="/images/关于Dummy-Robot机械臂的一切/image-5.png" srcset="/img/loading.gif" lazyload alt="" width = "" height = "400" style="border-radius: 15px;"></div></div></div>
 
 <ol start="4">
-<li><strong>回代求 $\theta_{2}$。</strong> 三角形形状定了，还差把这个三角形摆到正确方位。先把”腕心朝哪”定成一个角：</li>
+<li><strong>回代求 $\theta_{2}$。</strong> 三角形形状定了，还差把这个三角形摆到正确方位。先确定腕心方位角 $\beta$：从肩 $S$ 看出去，腕心 $W$ 在剖面里偏了多少度。</li>
 </ol>
 <p>$$\beta&#x3D;\operatorname{atan2}(L_{sw,y},\ L_{sw,x})$$</p>
-<p>这就是<strong>腕心方位角</strong>：从肩 $S$ 看出去，腕心 $W$ 在剖面里偏了多少度。</p>
-<p>大臂 $a_{2}$ 与腕心方向 $SW$ 的夹角就是 $\angle S$，把这段角度让给大臂，剩下的才是 $\theta_{2}$：</p>
+<p>大臂 $a_{2}$ 与腕心方向 $SW$ 的夹角就是 $\angle S$，则求解 $\theta_{2}$ 如下：</p>
 <p>$$\theta_{2}&#x3D;\beta\mp\angle S&#x3D;\begin{cases}\beta+\angle S, &amp; \theta_{3}^{\ast}&lt;0\\ \beta-\angle S, &amp; \theta_{3}^{\ast}&gt;0\end{cases}$$</p>
 <p>$\angle S$ 有现成的余弦定理版本：</p>
 <p>$$\angle S&#x3D;\arccos\frac{a_{2}^{2}+L^{2}-a_{3}^{2}}{2a_{2}L}$$</p>
@@ -445,7 +446,7 @@
           </div>
 
 <h5 id="后三轴"><a href="#后三轴" class="headerlink" title="后三轴"></a>后三轴</h5><ol>
-<li><strong>先把前三轴挖掉。</strong> 前三轴一定，$R_{3}^{0}$ 就是已知量；目标位姿又给了 $R_{6}^{0}$。两者一除，剩下的正好是手腕自己的姿态：</li>
+<li><strong>先把前三轴挖掉。</strong> 前三轴已经确定，$R_{3}^{0}$ 就是已知量；目标位姿又给了 $R_{6}^{0}$。两者一除，剩下的正好是手腕自己的姿态：</li>
 </ol>
 <p>$$R_{3}^{6}&#x3D;(R_{3}^{0})^{\mathrm{T}}R_{6}^{0}$$</p>
 <ol start="2">
@@ -458,7 +459,7 @@
 <li><strong>求 $\theta_{5}$</strong> ，第9个元素落单。$r_{33}$ 里只剩一个 $\theta_{5}$：</li>
 </ol>
 <p>$$\theta_{5}&#x3D;\pm\arccos r_{33}$$</p>
-<p>这里 $\theta_{5}$ 有2组解，两个符号就是<strong>腕上 &#x2F; 腕下</strong>：同一个腕点，手爪朝前翻还是朝后翻。固件取的就是 <code>R36[8]</code>。</p>
+<p>这里 $\theta_{5}$ 有<strong>两个解</strong> ，两个符号就是<strong>腕上 &#x2F; 腕下</strong>：同一个腕点，手爪朝前翻还是朝后翻。REF程式里取的就是 <code>R36[8]</code>。</p>
 <ol start="4">
 <li><strong>$\theta_{4}$、$\theta_{6}$ 看第三列和第三行。</strong> 第三列挂着 $\theta_{4}$，第三行挂着 $\theta_{6}$，两处都带着 $s_{5}$：</li>
 </ol>
@@ -468,10 +469,10 @@
 </ol>
 <p>$$\theta_{5}&#x3D;0^{\circ}:\ \ \theta_{4}+\theta_{6}&#x3D;\operatorname{atan2}(r_{21},\ r_{11})$$</p>
 <p>$$\theta_{5}&#x3D;180^{\circ}:\ \ \theta_{4}-\theta_{6}&#x3D;\operatorname{atan2}(-r_{21},\ -r_{11})$$</p>
-<p>固件的做法是<strong>沿用上一时刻的 $\theta_{4}$</strong> ，再回代算出 $\theta_{6}$，同时把这组标成无效（<code>solFlag</code> 置 −1）。</p>
-<ol start="6">
-<li><strong>总共 8 组。</strong> 肩左右 × 肘上下 × 腕上下，$2\times2\times2$。全部回代正解，挑误差最小的那组。</li>
-</ol>
+<p>REF程式里面的做法是<strong>沿用上一时刻的 $\theta_{4}$</strong> ，再回代算出 $\theta_{6}$，同时把这组标成无效（<code>solFlag</code> 置 −1）。</p>
+<blockquote>
+<p>最后得出<strong>总共 8 组解。</strong> 肩左右 × 肘上下 × 腕上下。全部回代正解，挑误差最小的那组为最终解。</p>
+</blockquote>
 <h3 id="tips"><a href="#tips" class="headerlink" title="tips"></a>tips</h3><h4 id="右手定则"><a href="#右手定则" class="headerlink" title="右手定则"></a>右手定则</h4><p>机械臂的关节呈直角垂直分布时，可以使用右手定则去判断α的正负：</p>
 <p><strong>大拇指指向重合轴的方向，顺着四指方向移动角度为正。</strong></p>
 <p>Ps：当然，如果对机械臂的方向有误，其实可以通过设置参数正负值来纠正，不必太过于纠结是顺逆时针。一开始在方向上纠结只会玩死自己哈。</p>
