@@ -150,15 +150,13 @@ $$R=R_{z}(\gamma)R_{y}(\beta)R_{x}(\alpha)=\begin{bmatrix} \cos\gamma\cos\beta &
 
 #### 正解SovleFK
 
-$A_{i}$叫**连杆变换矩阵**，由 4 个 DH 参数按固定顺序搭出来：
+$A_{i}$叫**连杆齐次变换矩阵**，由 4 个 DH 参数按固定顺序搭出来：
 
 $$A_{i}=R_{z}(\theta_{i})T_{z}(d_{i})T_{x}(a_{i})R_{x}(\alpha_{i})$$
 
 $$R_{i}=R_{z}(\theta_{i})R_{x}(\alpha_{i})=\begin{bmatrix} c\theta & -s\theta c\alpha & s\theta s\alpha \\\\ s\theta & c\theta c\alpha & -c\theta s\alpha \\\\ 0 & s\alpha & c\alpha \end{bmatrix}$$
 
-把平移也算进来，整节齐次变换矩阵就是：
-
-$$A_{i}=\begin{bmatrix} c\theta & -s\theta c\alpha & s\theta s\alpha & a c\theta \\\\ s\theta & c\theta c\alpha & -c\theta s\alpha & a s\theta \\\\ 0 & s\alpha & c\alpha & d \\\\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+$$A_{i}=\begin{bmatrix} c\theta & -s\theta c\alpha & s\theta s\alpha & a c\theta \\\\ s\theta & c\theta c\alpha & -c\theta s\alpha & a s\theta \\\\ 0 & s\alpha & c\alpha & d \\\\ 0 & 0 & 0 & 1 \end{bmatrix}=\left[\begin{array}{c|c} R_{i3\times3} & P_{i3\times1}\\\\ \hline \mathbf{0}_{1\times3} & 1 \end{array}\right]$$
 
 整个过程就是把每一节的变换乘起来表示为总变换$T_{6}^{0}$：
 
@@ -170,9 +168,33 @@ $$T_{6}^{0}=A_{1}A_{2}A_{3}A_{4}A_{5}A_{6}$$
 把里面的`R3x3`提取出来就是一个标识机械臂末端在基座坐标系下的方位的三维旋转矩阵，此时你可以用我们刚刚说过的三维旋转矩阵的公式，把里面的**欧拉角**给解出来。然后第四列的位置矢量`P3x1`即为标识着基座原点到末端的**XYZ**的距离。
 {% endnote %}
 
+{% note light %}
+**在REF的程式里其实没有连乘齐次变换矩阵A4x4，它把其中的旋转和平移拆开算，省计算量**：
+
+- 旋转：每节只算一个R3×3，五次相乘得到 $R_{6}^{0}$，也就是三维旋转矩阵：
+
+$$R_{6}^{0}=R_{1}R_{2}R_{3}R_{4}R_{5}R_{6}$$
+
+- 平移：把每根连杆的位移写成自己坐标系里的**常量向量**，各自用「到那一节为止的累计旋转」转回基座，最后相加得到p，也就是XYZ的列向量：
+
+$$p=R_{1}^{0}L_{1}+R_{2}^{0}L_{2}+R_{3}^{0}L_{3}+R_{6}^{0}L_{6}$$
+
+<div style="width:fit-content;max-width:100%;margin:0 auto">
+
+| 向量 | 在自己那节的坐标 | 含义 |
+|---|---|---|
+| L1 | (D_BASE, −L_BASE, 0) | 基座到肩 |
+| L2 | (L_ARM, 0, 0) | 大臂 |
+| L3 | (−D_ELBOW, 0, L_FOREARM) | 肘到腕心 |
+| L6 | (0, 0, L_WRIST) | 腕到末端 |
+
+</div>
+
+{% endnote %}
+
 #### 逆解SovleIK
 
-
+因为Dummy手子是`满足Pieper准则的构型`，于是我们运动学的逆解采用方法为解析解。
 
 
 ### tips
