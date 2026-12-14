@@ -80,7 +80,159 @@ window.meting_api = "https://api.injahow.cn/meting/?server=:server&type=:type&id
 
 于是，今年的食谱也是换了一轮又一轮，绕开绕去，最终像一个不那么完美的环，又绕了回来。
 
-番茄炒蛋、肠粉、皮蛋、青椒炒肉、蒜蓉通心菜、玻璃鸡翅、水饺、猪脚饭、各种粗面、各种咖喱，到头来还是返璞归真了，爱上了红薯、鸡蛋和小番茄哈哈哈...
+番茄炒蛋、肠粉、皮蛋、青椒炒肉、蒜蓉通心菜、玻璃鸡翅、水饺、猪脚饭、煲仔饭、各种粗面、各种咖喱，到头来还是返璞归真了，爱上了红薯、鸡蛋和小番茄哈哈哈...
+
+{% gi 30 5-5-5-5-5-5 %}
+<figure>
+<img src="/images/杂记/2026年/12月/image-1.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-2.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-3.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-4.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-5.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-6.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-7.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-8.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-9.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-10.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-11.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-12.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-13.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-14.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-15.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-16.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-17.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-18.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-19.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-20.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-21.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-22.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-23.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-24.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-25.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-26.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-27.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-28.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-29.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+
+<figure>
+<img src="/images/杂记/2026年/12月/image-30.jpg" alt="" width = "600" height = "400" style="border-radius: 15px;">
+<figcaption></figcaption>
+</figure>
+{% endgi %}
 
 ### 2026/12/25 - 火烧简历2.0
 <!-- use Custom Address -->
